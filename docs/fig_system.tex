@@ -1,0 +1,14 @@
+\documentclass[tikz,border=6pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}[node distance=22mm]
+  \node[blk=cpc]  (pc)  {\textbf{PC}\\[-1pt]\scriptsize\ttfamily host/ringrng.py};
+  \node[blk=cmcu, right=of pc]  (mcu) {\textbf{RP2040}\\[-1pt]\scriptsize\ttfamily firmware/main.py};
+  \node[blk=cfpga, right=of mcu] (fpga) {\textbf{FPGA}\\[-1pt]\scriptsize\ttfamily rtl/ (SLG47910V)};
+  \draw[flow,<->] (pc)  -- node[above,lab]{USB serial\\115200 baud} node[below,lab]{text lines} (mcu);
+  \draw[flow,<->] (mcu) -- node[above,lab]{SPI mode 0\\5\,MHz} node[below,lab]{command bytes} (fpga);
+  \node[lab, below=3mm of pc]  {phrase in,\\password out};
+  \node[lab, below=3mm of mcu] {loads bitstream,\\powers fabric (pins 12, 13)};
+  \node[lab, below=3mm of fpga]{rings $\to$ FIFO};
+\end{tikzpicture}
+\end{document}

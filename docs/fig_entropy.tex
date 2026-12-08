@@ -1,0 +1,31 @@
+\documentclass[tikz,border=6pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}[node distance=7mm and 9mm]
+  % rings
+  \foreach \n/\i in {3/0,5/1,7/2,11/3}{
+    \node[blk=cfpga, minimum width=17mm, minimum height=7mm] (r\i) at (0,-\i*9mm) {ring \n};
+  }
+  \node[blk=cfpga, minimum height=36mm, minimum width=17mm, right=9mm of $(r1)!0.5!(r2)$, anchor=west] (sync) {2-FF\\sync\\[-1pt]\scriptsize 50\,MHz};
+  \node[blk=cfpga, minimum height=36mm, right=9mm of sync] (xor) {$x=\bigoplus$\\4 rings};
+  \foreach \i in {0,1,2,3}{ \draw[flow] (r\i.east) -- (r\i.east -| sync.west); }
+  \foreach \i in {0,1,2,3}{ \draw[flow] (sync.east |- r\i.east) -- (xor.west |- r\i.east); }
+  % chain
+  \node[blk=cfpga, right=11mm of xor] (fold) {XOR-fold\\16 clocks};
+  \node[blk=cfpga, right=9mm of fold] (vn)   {von\\Neumann};
+  \node[blk=cfpga, right=9mm of vn]   (byte) {8 bits\\$\to$ byte};
+  \node[blk=cfpga, right=9mm of byte] (fifo) {FIFO\\32$\times$8};
+  \draw[flow] (xor) -- node[above,lab]{raw bit} (fold);
+  \draw[flow] (fold) -- node[above,lab]{1 bit} (vn);
+  \draw[flow] (vn) -- (byte);
+  \draw[flow] (byte) -- (fifo);
+  \draw[flow] (fifo) -- ++(11mm,0) node[right, font=\sffamily\small] {SPI};
+  % von Neumann legend
+  \node[lab, below=3mm of vn, text width=26mm] {01 $\to$ 0\\10 $\to$ 1\\00, 11 dropped\\$\approx$ 1/4 pairs kept};
+  % health tests
+  \node[blk=cbad, below=18mm of fold, xshift=14mm, minimum width=50mm] (hl)
+    {\textbf{health tests} (NIST 800-90B)\\[-1pt]\scriptsize repetition count $\ge 41$\quad adaptive prop.\ $\ge 793/1024$};
+  \draw[flow, draw=cbad, dashed] (xor.south) |- node[pos=0.25,left,lab]{raw sample} (hl.west);
+  \draw[flow, draw=cbad, dashed] (hl.east) -| node[pos=0.25,above,lab]{on fail: stop writes} (fifo.south);
+\end{tikzpicture}
+\end{document}

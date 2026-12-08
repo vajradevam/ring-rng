@@ -1,0 +1,9 @@
+# Pin map for the Shrike Lite (SLG47910V FPGA + RP2040). Fixed by the board:
+# the RP2040 SPI0 pins are hard-wired to these FPGA GPIOs.
+set_io clk          CLK         # fabric clock
+set_io clk_en       OSC_EN      # oscillator enable
+set_io spi_sck      PIN_16_IN   # <- RP2040 GP2
+set_io spi_ss_n     PIN_17_IN   # <- RP2040 GP1
+set_io spi_mosi     PIN_18_IN   # <- RP2040 GP3
+set_io spi_miso     PIN_19      # -> RP2040 GP0
+set_io spi_miso_oe  PIN_19_OE   # MISO output enable

@@ -1,0 +1,25 @@
+\documentclass[tikz,border=6pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}[x=24mm, y=1mm]
+  % frames
+  \foreach \k/\mosi/\miso in {0/{A1}/{00}, 1/{A1}/{b$_1$}, 2/{A1}/{b$_2$}, 3/{00}/{b$_3$}}{
+    \draw[line width=0.8pt, draw=cpc,  fill=cpc!10]  (\k+0.04,12) rectangle (\k+0.96,22);
+    \draw[line width=0.8pt, draw=cfpga,fill=cfpga!10](\k+0.04,-2) rectangle (\k+0.96,8);
+    \node at (\k+0.5,17) {\ttfamily\mosi};
+    \node at (\k+0.5,3)  {\ttfamily\miso};
+    \node[lab] at (\k+0.5,26) {frame \the\numexpr\k+1\relax};
+  }
+  \node[anchor=east, text=cpc]   at (-0.1,17) {MOSI (cmd)};
+  \node[anchor=east, text=cfpga] at (-0.1,3)  {MISO (reply)};
+  % CS
+  \draw[line width=0.8pt, draw=ink!70] (-0.4,34) -- (0,34) -- (0,30) -- (4,30) -- (4,34) -- (4.4,34);
+  \node[anchor=east] at (-0.45,32) {CS};
+  % arrows: cmd in frame k selects reply in frame k+1
+  \foreach \k in {0,1,2}{
+    \draw[->, line width=0.6pt, draw=cham] (\k+0.5,12) .. controls (\k+0.8,8) .. (\k+1.35,8.2);
+  }
+  \node[lab, text=cham, below] at (2,-6) {the byte in frame $k$ selects the reply in frame $k+1$};
+  \node[lab, below] at (2,-14) {\texttt{A1} = pop one FIFO byte. $n$ bytes need $n$ commands plus one final \texttt{00}.};
+\end{tikzpicture}
+\end{document}

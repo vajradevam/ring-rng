@@ -1,0 +1,21 @@
+# build outputs (regenerate with ./build.sh)
+build/
+*.bin
+*.vvp
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# captured test data
+data/
+*.raw
+
+# editor / OS
+.vscode/
+.idea/
+*~
+*.swp
+.DS_Store

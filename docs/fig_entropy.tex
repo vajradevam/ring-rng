@@ -2,14 +2,16 @@
 \input{common}
 \begin{document}
 \begin{tikzpicture}[node distance=7mm and 9mm]
-  % rings
+  % rings, sync block and XOR block: every wire is a straight horizontal arrow at the ring's height
   \foreach \n/\i in {3/0,5/1,7/2,11/3}{
     \node[blk=cfpga, minimum width=17mm, minimum height=7mm] (r\i) at (0,-\i*9mm) {ring \n};
   }
-  \node[blk=cfpga, minimum height=36mm, minimum width=17mm, right=9mm of $(r1)!0.5!(r2)$, anchor=west] (sync) {2-FF\\sync\\[-1pt]\scriptsize 50\,MHz};
-  \node[blk=cfpga, minimum height=36mm, right=9mm of sync] (xor) {$x=\bigoplus$\\4 rings};
-  \foreach \i in {0,1,2,3}{ \draw[flow] (r\i.east) -- (r\i.east -| sync.west); }
-  \foreach \i in {0,1,2,3}{ \draw[flow] (sync.east |- r\i.east) -- (xor.west |- r\i.east); }
+  \node[blk=cfpga, minimum height=36mm, minimum width=17mm] (sync) at (30mm,-13.5mm) {2-FF\\sync\\[-1pt]\scriptsize 50\,MHz};
+  \node[blk=cfpga, minimum height=36mm] (xor) at (62mm,-13.5mm) {$x=\bigoplus$\\4 rings};
+  \foreach \i in {0,1,2,3}{
+    \draw[flow] (r\i.east) -- (r\i.east -| sync.west);
+    \draw[flow] (sync.east |- r\i.east) -- (xor.west |- r\i.east);
+  }
   % chain
   \node[blk=cfpga, right=11mm of xor] (fold) {XOR-fold\\16 clocks};
   \node[blk=cfpga, right=9mm of fold] (vn)   {von\\Neumann};
